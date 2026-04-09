@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>this weekend? 🎒</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Patrick+Hand&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#2D2226;--acc:#C46E4A;--acc2:#D4896A;--sage:#8B9E7E;--bdr:#EDE8E2;--mute:#A09894;--sh:rgba(0,0,0,.03)}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);font-family:'Patrick Hand',cursive;color:var(--ink);min-height:100dvh}
+.app{max-width:440px;margin:0 auto;padding:16px 14px 50px}
+
+/* CHAT */
+.chat{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+.bub{max-width:82%;padding:10px 14px;border-radius:18px;font-size:15px;line-height:1.35;animation:up .3s ease both}
+@keyframes up{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bl{background:#F3F0EC;align-self:flex-start;border-bottom-left-radius:4px}
+.br{background:var(–acc);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.day-opts{display:flex;gap:8px;align-self:flex-end}
+.day-btn{font-family:‘Caveat’,cursive;font-size:16px;font-weight:600;padding:8px 18px;border-radius:24px;border:2px solid var(–bdr);background:#fff;color:var(–ink);cursor:pointer;-webkit-appearance:none}
+.day-btn:active{background:var(–ink);color:#fff;border-color:var(–ink)}
+
+/* PLAN */
+.plan{display:none}.plan.show{display:block;animation:up .4s ease both}
+.day-h{font-family:‘Caveat’,cursive;font-size:19px;font-weight:700;text-align:center;margin:6px 0 14px}
+
+/* STOP CARDS — minimal by default */
+.stops{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.s{background:#fff;border:1.5px solid var(–bdr);border-radius:12px;overflow:hidden;box-shadow:0 1px 4px var(–sh);animation:up .2s ease both}
+.s.rm{animation:out .2s ease forwards}
+@keyframes out{to{opacity:0;height:0;margin:0;padding:0;border:0}}
+.s-top{display:flex;align-items:center;gap:8px;padding:10px 12px;cursor:pointer}
+.s-e{font-size:18px;flex-shrink:0}
+.s-name{font-family:‘Caveat’,cursive;font-size:16px;font-weight:700;flex:1;line-height:1.15}
+.s-peek{font-size:11px;color:var(–mute);line-height:1.2;margin-top:1px}
+.s-dist{font-family:‘Crimson Pro’,serif;font-size:10px;color:var(–mute);flex-shrink:0}
+.s-acts{display:flex;gap:2px;flex-shrink:0}
+.s-acts button{width:24px;height:24px;border:0;border-radius:6px;background:transparent;font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(–mute);-webkit-appearance:none}
+.s-acts button:active{background:rgba(0,0,0,.06)}
+.s-acts .xb{color:var(–acc)}
+
+/* EXPANDED DETAIL — hidden by default */
+.s-detail{max-height:0;overflow:hidden;transition:max-height .25s ease}
+.s.open .s-detail{max-height:300px}
+.s-inner{padding:0 12px 10px;border-top:1px solid var(–bdr)}
+.s-loc{font-family:‘Crimson Pro’,serif;font-style:italic;font-size:11px;color:var(–mute);margin-top:6px}
+.s-desc{font-size:12px;color:var(–mute);margin-top:3px;line-height:1.3}
+.s-row{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
+.s-open{font-family:‘Crimson Pro’,serif;font-size:10px;color:var(–mute)}
+.s-link{font-family:‘Crimson Pro’,serif;font-size:10.5px;color:var(–acc2);text-decoration:none;border-bottom:1px dotted var(–acc2)}
+.s-tl{font-family:‘Crimson Pro’,serif;font-size:10px;color:var(–mute);margin-top:8px}
+.s-pills{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.pill{font-family:‘Patrick Hand’,cursive;font-size:12px;padding:3px 10px;border-radius:14px;border:1.5px solid var(–bdr);background:#fff;color:var(–mute);cursor:pointer;-webkit-appearance:none;transition:all .12s}
+.pill:active{transform:scale(.95)}
+.pill.on{background:var(–acc);color:#fff;border-color:var(–acc)}
+.pill-custom{position:relative}
+.pill-custom input{position:absolute;opacity:0;width:0;height:0}
+.s-leave{display:flex;align-items:center;gap:4px;margin-top:5px}
+.s-leave label{font-family:‘Crimson Pro’,serif;font-size:10px;color:var(–mute)}
+.s-leave .lpills{display:flex;gap:4px;flex-wrap:wrap}
+
+/* ADD */
+.add-sec{margin-bottom:16px}
+.ab{width:100%;padding:10px;border:2px dashed var(–bdr);border-radius:12px;background:0;font-family:‘Caveat’,cursive;font-size:16px;font-weight:600;color:var(–mute);cursor:pointer;-webkit-appearance:none}
+.ab:active{border-color:var(–sage);color:var(–sage)}
+.dw{max-height:0;overflow:hidden;transition:max-height .3s ease}.dw.open{max-height:2400px}
+.tabs{display:flex;gap:4px;padding:8px 0 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}
+.tab{font-family:‘Patrick Hand’,cursive;font-size:11.5px;padding:4px 10px;border-radius:16px;border:1.5px solid var(–bdr);background:#fff;color:var(–mute);cursor:pointer;white-space:nowrap;flex-shrink:0;-webkit-appearance:none}
+.tab.on{background:var(–ink);color:#fff;border-color:var(–ink)}
+.opts{padding:2px 0;display:flex;flex-direction:column;gap:3px;max-height:280px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.opt{background:#fff;border:1.5px solid var(–bdr);border-radius:10px;padding:9px 10px;display:flex;align-items:flex-start;gap:7px;-webkit-appearance:none;transition:border-color .1s;cursor:pointer}
+.opt:active{border-color:var(–acc)}
+.opt.hid{display:none}
+.o-e{font-size:15px;margin-top:1px;flex-shrink:0}
+.o-body{flex:1;min-width:0}
+.o-n{font-family:‘Caveat’,cursive;font-size:14px;font-weight:600;line-height:1.15}
+.o-t{font-family:‘Crimson Pro’,serif;font-style:italic;font-size:10px;color:var(–mute)}
+.o-d{font-size:11px;color:var(–mute);margin-top:1px;line-height:1.2}
+.o-right{display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;gap:1px;margin-top:1px}
+.o-dist{font-family:‘Patrick Hand’,cursive;font-size:9.5px;color:var(–mute)}
+.o-hrs{font-family:‘Crimson Pro’,serif;font-size:9px;color:var(–mute)}
+.o-lnk{font-size:11px;color:var(–acc2);text-decoration:none;opacity:.5}
+
+/* CONFIRM */
+.cfm{text-align:center;padding:10px 0}
+.gb{font-family:‘Caveat’,cursive;font-size:19px;font-weight:700;padding:10px 34px;border:0;border-radius:50px;background:var(–acc);color:#fff;cursor:pointer;-webkit-appearance:none}.gb:active{transform:scale(.96)}
+
+/* OVERLAY */
+.ov{display:none;position:fixed;inset:0;background:rgba(45,34,38,.4);z-index:100;justify-content:center;align-items:center;padding:14px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}.ov.show{display:flex}
+.pv{background:#fff;border-radius:16px;padding:20px 16px;max-width:340px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.1);text-align:center;max-height:85vh;overflow-y:auto}
+.pv h2{font-family:‘Caveat’,cursive;font-size:22px;font-weight:700;margin-bottom:2px}
+.pv-d{font-family:‘Crimson Pro’,serif;font-size:14px;color:var(–ink);margin-bottom:10px}
+.pv-l{text-align:left;margin-bottom:12px}
+.pvr{display:flex;gap:6px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(–bdr)}.pvr:last-child{border:0}
+.pn{width:18px;height:18px;border-radius:50%;background:var(–acc2);color:#fff;font-family:‘Caveat’,cursive;font-weight:700;font-size:11px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+.pr-n{font-family:‘Caveat’,cursive;font-size:14px;font-weight:600}
+.pr-sub{font-family:‘Crimson Pro’,serif;font-size:9.5px;color:var(–mute)}
+.pr-time{font-family:‘Patrick Hand’,cursive;font-size:11px;color:var(–ink)}
+.pv-acts{display:flex;gap:6px;justify-content:center;margin-top:4px;flex-wrap:wrap}
+.pa{font-family:‘Patrick Hand’,cursive;font-size:14px;padding:9px 22px;border-radius:24px;border:0;cursor:pointer;-webkit-appearance:none}
+.pa-c{background:var(–acc);color:#fff}.pa-s{background:var(–ink);color:#fff}.pa-cal{background:#fff;color:var(–ink);border:1.5px solid var(–bdr)}
+.pa:active{transform:scale(.96)}
+.pb-e{font-family:‘Patrick Hand’,cursive;font-size:13px;padding:6px 18px;border-radius:20px;border:1.5px solid var(–bdr);background:0;color:var(–mute);cursor:pointer;margin-top:8px;-webkit-appearance:none}
+
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%) translateY(60px);background:var(–ink);color:#fff;font-family:‘Patrick Hand’,cursive;font-size:13px;padding:7px 18px;border-radius:20px;z-index:200;transition:transform .3s cubic-bezier(.4,0,.2,1);box-shadow:0 2px 8px rgba(0,0,0,.1)}.toast.show{transform:translateX(-50%) translateY(0)}
+.rst{display:block;margin:10px auto 0;font-family:‘Crimson Pro’,serif;font-size:11px;color:var(–mute);background:0;border:0;cursor:pointer;text-decoration:underline;-webkit-appearance:none}
+</style>
+
+</head>
+<body>
+<div class="app">
+  <div class="chat" id="chat"></div>
+  <div id="p1"></div>
+  <div class="plan" id="plan">
+    <div class="chat" id="pc"></div>
+    <div id="dayH" class="day-h"></div>
+    <div class="stops" id="sl"></div>
+    <div class="add-sec">
+      <button class="ab" id="ab">+ add more</button>
+      <div class="dw" id="dw"><div class="tabs" id="tabs"></div><div class="opts" id="opts"></div></div>
+    </div>
+    <div class="cfm"><button class="gb" id="gb">done, share this 🤝</button></div>
+    <button class="rst" onclick="resetAll()">start over</button>
+  </div>
+</div>
+<div class="ov" id="ov"><div class="pv" id="pv"></div></div>
+<div class="toast" id="tt"></div>
+
+<script>
+// DISTANCE from Leo J Ryan Park
+const DI={'studio-floras':18,'art-crafts':17,'clay-bay':19,'workshop-sf':18,'marbled-mint':15,'sf-flower-school':16,'coffee-berry':19,'better-half':18,'kaizen':2,'coffee-mvmt':19,'kazka':0.8,'cozy-cafe':18,'lands-end':20,'botanical':18,'fort-funston':17,'sutro-baths':20,'stow-lake':18,'filbert-steps':18,'presidio':20,'francisco-park':19,'dolores':16,'gg-park':19,'ina':18,'corona':17,'battery':20,'leo-ryan':0,'bay-trail-fc':1,'baywinds':1,'seal-point':2,'coyote-point':3,'toast-town':0.2,'penelopes':0.5,'netra-arts':0.2,'gull-park':0.9,'levee-pedway':1,'cherry-blossom':18,'night-ideas':17,'de-young-party':18,'rest-week':17,'de-young-free':18,'river-phin':0.3,'cherry-blossom-sun':18,'inner-sunset-flea':18,'ploverfest':19,'rest-week-sun':17,'valkyries':16,'castro-film':17};
+function dm(id){const d=DI[id];return d===undefined?'':d===0?'here':d<1?d+' mi':d+' mi'}
+
+const SH=[
+  {id:'studio-floras',e:'🌺',n:"Studio Flora's",t:'pressed flower · union sq',d:'50+ dried blooms, make a framed piece',time:'book ahead',r:'5.0',tag:'workshops',url:'https://www.studiofloras.com/pressed-flower-art'},
+  {id:'art-crafts',e:'🪔',n:'Art & Craft Workshops',t:'mosaic lamp · soma',d:'turkish mosaic lamp from scratch',time:'book ahead',r:'5.0',tag:'workshops',url:'https://www.yelp.com/biz/art-and-craft-workshops-san-francisco'},
+  {id:'clay-bay',e:'🏺',n:'Clay By The Bay',t:'pottery · wharf',d:'throw pots, take your piece home',time:'book ahead',r:'4.6',tag:'workshops',url:'https://www.claybythebay.com'},
+  {id:'workshop-sf',e:'🧵',n:'WorkshopSF',t:'crafts · haight',d:'sewing, marbling, resin',time:'check site',r:'4.8',tag:'workshops',url:'https://www.workshopsf.org'},
+  {id:'marbled-mint',e:'💐',n:'Marbled Mint',t:'diy bouquet · dogpatch',d:'bouquet workshops, succulent planters',time:'by appt',r:'4.9',tag:'workshops',url:'https://www.marbledmint.com'},
+  {id:'sf-flower-school',e:'🌷',n:'SF Flower Design School',t:'floral classes · potrero',d:'one-day or week-long intensive',time:'check site',r:'5.0',tag:'workshops',url:'https://www.americanschoolofflowerdesign.com'},
+  {id:'coffee-berry',e:'☕',n:'The Coffee Berry',t:'coffee · marina',d:'fika buns, flat whites, dogs',time:'7 AM–6 PM',r:'4.9',tag:'coffee',url:'https://www.yelp.com/biz/the-coffee-berry-san-francisco'},
+  {id:'better-half',e:'🥐',n:'Better Half Coffee',t:'brunch · nob hill',d:'rose syrup lattes, avo toast',time:'8 AM–2 PM',r:'4.9',tag:'coffee',url:'https://www.yelp.com/biz/better-half-coffee-san-francisco'},
+  {id:'kaizen',e:'🍵',n:'Kaizen & Coffee',t:'specialty · san mateo',d:'black sesame lattes, mochi cake',time:'7 AM–4 PM',r:'4.8',tag:'coffee',url:'https://www.yelp.com/biz/kaizen-and-coffee-san-mateo'},
+  {id:'coffee-mvmt',e:'☕',n:'The Coffee Movement',t:'flights · richmond',d:'3 coffees, 3 ways',time:'7 AM–4 PM',r:'4.8',tag:'coffee',url:'https://www.yelp.com/biz/the-coffee-movement-san-francisco'},
+  {id:'kazka',e:'🧋',n:'Café Kazka',t:'hk cafe · foster city',d:'hk french toast, tom yum pasta',time:'9 AM–8 PM',r:'4.7',tag:'coffee',url:'https://www.yelp.com/biz/caf%C3%A9-kazka-foster-city'},
+  {id:'cozy-cafe',e:'☕',n:'Cozy Cafe',t:'cafe · nob hill',d:'solid breakfast sandwiches',time:'7 AM–2 PM',r:'4.9',tag:'coffee',url:'https://www.yelp.com/biz/cozy-cafe-san-francisco'},
+  {id:'lands-end',e:'🌊',n:'Lands End Trail',t:'coastal · outer richmond',d:'cliffs, cypress trees, sutro baths at the end',time:'anytime',r:'4.9',tag:'nature',url:'https://www.nps.gov/goga/planyourvisit/landsend.htm'},
+  {id:'botanical',e:'🌿',n:'SF Botanical Garden',t:'gardens · golden gate park',d:'8000+ plants, redwood grove',time:'7:30 AM–5 PM',r:'4.7',tag:'nature',url:'https://www.sfbg.org/'},
+  {id:'fort-funston',e:'🏖️',n:'Fort Funston',t:'beach · ocean beach',d:'sand cliffs, dogs, hang gliders',time:'anytime',r:'4.7',tag:'nature',url:'https://www.nps.gov/goga/planyourvisit/fortfunston.htm'},
+  {id:'sutro-baths',e:'🏚️',n:'Sutro Baths Ruins',t:'ruins · outer richmond',d:'old swimming palace on the ocean',time:'anytime',r:'free',tag:'nature',url:'https://www.nps.gov/goga/planyourvisit/cliff-house-702.htm'},
+  {id:'stow-lake',e:'🚣',n:'Stow Lake',t:'lake · golden gate park',d:'pedal boats, island, waterfall',time:'10 AM–4 PM',r:'4.6',tag:'nature',url:'https://www.stowlakeboathouse.com/'},
+  {id:'filbert-steps',e:'🦜',n:'Filbert Steps',t:'stairway · telegraph hill',d:'gardens to coit tower, wild parrots',time:'anytime',r:'4.8',tag:'nature',url:'https://www.yelp.com/biz/filbert-steps-san-francisco'},
+  {id:'presidio',e:'🌲',n:'The Presidio',t:'park · presidio',d:'trails, forest, crissy field',time:'anytime',r:'4.8',tag:'nature',url:'https://www.presidio.gov/'},
+  {id:'francisco-park',e:'🌱',n:'Francisco Park',t:'park · russian hill',d:'bay views, native plants',time:'6 AM–10 PM',r:'4.8',tag:'nature',url:'https://www.franciscopark.org/'},
+  {id:'dolores',e:'☀️',n:'Dolores Park',t:'park · mission',d:'blanket, snacks, skyline',time:'anytime',r:'4.7',tag:'chill',url:'https://sfrecpark.org/facilities/facility/details/mission-dolores-park-702'},
+  {id:'gg-park',e:'🌲',n:'Golden Gate Park',t:'park · richmond',d:'tea garden, museums, bison',time:'anytime',r:'4.8',tag:'chill',url:'https://sfrecpark.org/770/Golden-Gate-Park'},
+  {id:'ina',e:'🌇',n:'Ina Coolbrith Park',t:'viewpoint · russian hill',d:'tiny park, huge views',time:'sunset',r:'4.8',tag:'chill',url:'https://www.yelp.com/biz/ina-coolbrith-park-san-francisco'},
+  {id:'corona',e:'🪨',n:'Corona Heights',t:'hike · castro',d:'5 min climb, 360 views',time:'sunset',r:'4.8',tag:'chill',url:'https://www.yelp.com/biz/corona-heights-park-san-francisco'},
+  {id:'battery',e:'🌉',n:'Battery Bluff',t:'views · presidio',d:'picnic tables, bridge views',time:'anytime',r:'4.8',tag:'chill',url:'https://www.presidio.gov/places/battery-bluff'},
+  {id:'leo-ryan',e:'🦆',n:'Leo J. Ryan Park',t:'lagoon · foster city',d:'kayaking, green space, paths',time:'24 hrs',r:'4.8',tag:'foster',url:'https://www.yelp.com/biz/leo-j-ryan-memorial-park-foster-city'},
+  {id:'bay-trail-fc',e:'🚴',n:'Bay Trail',t:'trail · foster city',d:'bike/walk along the bay',time:'anytime',r:'4.8',tag:'foster',url:'https://www.yelp.com/biz/san-francisco-bay-trail-foster-city'},
+  {id:'baywinds',e:'🪁',n:'Baywinds Park',t:'waterfront · foster city',d:'kitesurfers, plane spotting',time:'8 AM–10 PM',r:'4.6',tag:'foster',url:'https://www.yelp.com/biz/baywinds-park-foster-city'},
+  {id:'seal-point',e:'🦉',n:'Seal Point Park',t:'nature · san mateo',d:'owls in season, long trails',time:'7 AM–7 PM',r:'4.7',tag:'foster',url:'https://www.yelp.com/biz/seal-point-park-san-mateo'},
+  {id:'coyote-point',e:'🏖️',n:'Coyote Point',t:'beach · san mateo',d:'beach, trails, tide pools',time:'8 AM–7 PM',r:'4.6',tag:'foster',url:'https://www.yelp.com/biz/coyote-point-recreation-area-san-mateo'},
+  {id:'toast-town',e:'🧇',n:'Toast In Town',t:'brunch · foster city',d:'pandan french toast, ube lattes',time:'8 AM–2:30 PM',r:'4.5',tag:'foster',url:'https://www.yelp.com/biz/toast-in-town-foster-city'},
+  {id:'penelopes',e:'☕',n:"Penelope's Coffee",t:'cafe · foster city',d:'coffee, waffles, pastries',time:'7 AM–4:30 PM',r:'4.4',tag:'foster',url:'https://www.yelp.com/biz/penelopes-coffee-and-tea-foster-city'},
+  {id:'netra-arts',e:'🎨',n:'Netra Arts',t:'paint · foster city',d:'tote bag painting, canvas',time:'8 AM–9 PM',r:'4.8',tag:'foster',url:'https://www.yelp.com/biz/netra-arts-and-canvas-and-cafe-foster-city'},
+  {id:'gull-park',e:'🏝️',n:'Gull Park',t:'lagoon · foster city',d:'small beach, picnic tables',time:'7 AM–9:30 PM',r:'4.5',tag:'foster',url:'https://www.yelp.com/biz/gull-park-foster-city'},
+  {id:'levee-pedway',e:'🚶',n:'Levee Pedway',t:'path · foster city',d:'flat lagoon walk, spring flowers',time:'6 AM–9 PM',r:'4.7',tag:'foster',url:'https://www.yelp.com/biz/levee-pedway-foster-city'},
+];
+const SAT_EV=[
+  {id:'cherry-blossom',e:'🌸',n:'Cherry Blossom Festival',t:'festival · japantown',d:'taiko drums, food, tea ceremonies',time:'11 AM–6 PM',r:'free',tag:'events',url:'https://sfcherryblossom.org/'},
+  {id:'night-ideas',e:'🌙',n:'Night of Ideas',t:'free · civic center',d:'talks, music, art til midnight',time:'3 PM–12 AM',r:'free',tag:'events',url:'https://nightofideas.org/san-francisco/'},
+  {id:'de-young-party',e:'🎤',n:'de Young w/ UMI',t:'museum party · gg park',d:'UMI live, monet exhibit',time:'7 PM–12 AM',r:'tix',tag:'events',url:'https://www.famsf.org/visit/de-young'},
+  {id:'rest-week',e:'🍽️',n:'SF Restaurant Week',t:'prix fixe · citywide',d:'200+ restaurants, $10–$90',time:'all day',r:'$$',tag:'events',url:'https://www.sfrestaurantweek.com/'},
+  {id:'de-young-free',e:'🏛️',n:'de Young (free sat)',t:'museum · gg park',d:'monet, KAWS, ferlinghetti',time:'9:30–5:15',r:'free',tag:'events',url:'https://www.famsf.org/visit/de-young'},
+  {id:'river-phin',e:'☕',n:'River Phin Coffee',t:'farmers market · foster city',d:'best viet coffee in the bay. sat only',time:'9–1 PM',r:'5.0',tag:'foster',url:'https://www.riverphin.com/'},
+];
+const SUN_EV=[
+  {id:'cherry-blossom-sun',e:'🌸',n:'Cherry Blossom Festival',t:'festival · japantown',d:'day 2, taiko, food, crafts',time:'11 AM–6 PM',r:'free',tag:'events',url:'https://sfcherryblossom.org/'},
+  {id:'inner-sunset-flea',e:'🛍️',n:'Inner Sunset Flea',t:'market · inner sunset',d:'vendors, music, food on Irving St',time:'10 AM–4 PM',r:'free',tag:'events',url:'https://www.innersunsetflea.com/'},
+  {id:'ploverfest',e:'🎶',n:'PloverFest',t:'music · sunset dunes',d:'4 stages, 16 acts, free',time:'12–4 PM',r:'free',tag:'events',url:'https://dothebay.com/events/2026/4/12/ploverfest-tickets'},
+  {id:'rest-week-sun',e:'🍽️',n:'SF Restaurant Week',t:'prix fixe · citywide',d:'200+ restaurants, $10–$90',time:'all day',r:'$$',tag:'events',url:'https://www.sfrestaurantweek.com/'},
+  {id:'valkyries',e:'🏀',n:'Valkyries vs Storm',t:'wnba · chase center',d:'golden state vs seattle',time:'7 PM',r:'tix',tag:'events',url:'https://www.ticketmaster.com/golden-state-valkyries-tickets/artist/K8vZ917_Sc7'},
+  {id:'castro-film',e:'🎬',n:'Last Black Man in SF',t:'screening · the castro',d:'w/ director joe talbot',time:'evening',r:'tix',tag:'events',url:'https://dothebay.com/events/2026/4/12/the-last-black-man-in-san-francisco-with-special-guestwriter-director-joe-talbot-tickets'},
+];
+const SAT_D=[
+  {id:'kazka',e:'🧋',n:'Café Kazka',t:'hk cafe · foster city',d:'hk french toast, tom yum pasta',time:'9 AM–8 PM',r:'4.7',tag:'coffee',url:'https://www.yelp.com/biz/caf%C3%A9-kazka-foster-city'},
+  {id:'cherry-blossom',e:'🌸',n:'Cherry Blossom Festival',t:'festival · japantown',d:'taiko drums, food, tea ceremonies',time:'11 AM–6 PM',r:'free',tag:'events',url:'https://sfcherryblossom.org/'},
+];
+const SUN_D=[
+  {id:'toast-town',e:'🧇',n:'Toast In Town',t:'brunch · foster city',d:'pandan french toast, ube lattes',time:'8 AM–2:30 PM',r:'4.5',tag:'foster',url:'https://www.yelp.com/biz/toast-in-town-foster-city'},
+  {id:'inner-sunset-flea',e:'🛍️',n:'Inner Sunset Flea',t:'market · inner sunset',d:'vendors, music, food on Irving St',time:'10 AM–4 PM',r:'free',tag:'events',url:'https://www.innersunsetflea.com/'},
+];
+
+const TAGS=[{k:'all',l:'all'},{k:'foster',l:'📍 foster city'},{k:'events',l:'🎪 events'},{k:'nature',l:'🌿 nature'},{k:'workshops',l:'🎨 diy'},{k:'coffee',l:'☕ coffee'},{k:'chill',l:'☀️ parks'}];
+
+let day=null,A=[],E=[],curTab='all',PT={};
+const LS='hangout-v10';
+function save(){try{localStorage.setItem(LS,JSON.stringify({day,a:A.map(s=>s.id),curTab,pt:PT}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(LS));if(d&&d.day){PT=d.pt||{};pickDay(d.day,d.a,d.curTab)}}catch(e){}}
+
+function pool(d){return[...(d==='sat'?SAT_EV:SUN_EV),...SH]}
+
+function initChat(){
+  document.getElementById('chat').innerHTML=`<div class="bub bl">hey you free this weekend?</div>`;
+  document.getElementById('p1').innerHTML=`<div class="chat"><div class="bub bl" style="animation-delay:.2s">saturday or sunday?</div></div><div class="chat" style="margin-top:6px"><div class="day-opts"><button class="day-btn" onclick="pickDay('sat')">saturday</button><button class="day-btn" onclick="pickDay('sun')">sunday</button></div></div>`;
+}
+
+function pickDay(d,saved,st){
+  day=d;
+  document.getElementById('chat').innerHTML=`<div class="bub bl">hey you free this weekend?</div>`;
+  document.getElementById('p1').innerHTML=`<div class="chat"><div class="bub bl">saturday or sunday?</div></div><div class="chat"><div class="bub br">${d==='sat'?'saturday!':'sunday!'}</div></div>`;
+  document.getElementById('pc').innerHTML=`<div class="bub bl" style="animation-delay:.1s">nice, was thinking some of these</div>`;
+  document.getElementById('plan').classList.add('show');
+  document.getElementById('dayH').textContent=d==='sat'?'🌸 Saturday, April 11':'☀️ Sunday, April 12';
+  E=pool(d);
+  if(saved){A=saved.map(id=>[...(d==='sat'?SAT_D:SUN_D),...E].find(s=>s.id===id)).filter(Boolean);curTab=st||'all'}
+  else{A=[...(d==='sat'?SAT_D:SUN_D)];curTab='all'}
+  render();save();
+}
+
+function render(){
+  const el=document.getElementById('sl');
+  // remember which cards are open
+  const openIds=new Set();
+  el.querySelectorAll('.s.open').forEach(c=>{const idx=+c.dataset.i;if(A[idx])openIds.add(A[idx].id)});
+  el.innerHTML='';
+  const goOpts=['10 AM','12 PM','2 PM','4 PM','6 PM'];
+  const durOpts=['1 hr','2 hr','3 hr','idk'];
+  A.forEach((s,i)=>{
+    const card=document.createElement('div');card.className='s';card.dataset.i=i;
+    if(openIds.has(s.id))card.classList.add('open');
+    const d=dm(s.id);const pt=PT[s.id]||{};
+    const goPills=goOpts.map(t=>`<button class="pill${pt.go===t?' on':''}" onclick="event.stopPropagation();pickGo('${s.id}','${t}')">${t}</button>`).join('');
+    const customOn=pt.go&&!goOpts.includes(pt.go);
+    const durPills=durOpts.map(t=>`<button class="pill${pt.dur===t?' on':''}" onclick="event.stopPropagation();pickDur('${s.id}','${t}')">${t}</button>`).join('');
+    card.innerHTML=`
+      <div class="s-top" onclick="this.parentElement.classList.toggle('open')">
+        <span class="s-e">${s.e}</span>
+        <div style="flex:1;min-width:0">
+          <span class="s-name">${s.n}</span>
+          <div class="s-peek">${s.d}</div>
+        </div>
+        ${pt.go?`<span class="s-dist" style="color:var(--acc)">${pt.go}</span>`:''}
+        ${d&&!pt.go?`<span class="s-dist">${d}</span>`:''}
+        <div class="s-acts" onclick="event.stopPropagation()">
+          <button onclick="mv(${i},-1)"${i===0?' disabled style="opacity:.2"':''}>▲</button>
+          <button onclick="mv(${i},1)"${i===A.length-1?' disabled style="opacity:.2"':''}>▼</button>
+          <button class="xb" onclick="rm(${i})">✕</button>
+        </div>
+      </div>
+      <div class="s-detail"><div class="s-inner">
+        <div class="s-loc">${s.t}${d?' · '+d:''}</div>
+        <div class="s-desc">${s.d}</div>
+        <div class="s-row">
+          <span class="s-open">open: ${s.time}</span>
+          <a class="s-link" href="${s.url}" target="_blank" rel="noopener">check it out ↗</a>
+        </div>
+        <div class="s-tl">go at</div>
+        <div class="s-pills">${goPills}<button class="pill${customOn?' on':''}" onclick="event.stopPropagation();customGo('${s.id}',this)">${customOn?pt.go:'other'}</button></div>
+        ${pt.go?`<div class="s-tl">for how long</div><div class="s-pills">${durPills}</div>`:''}
+      </div></div>`;
+    el.appendChild(card)});
+  rOpts();save()}
+
+function pickGo(id,t){if(!PT[id])PT[id]={};PT[id].go=PT[id].go===t?null:t;render()}
+function pickDur(id,t){if(!PT[id])PT[id]={};PT[id].dur=PT[id].dur===t?null:t;render()}
+function customGo(id,btn){
+  // toggle: if already showing input, remove it
+  const existing=btn.parentElement.querySelector('.custom-inp');
+  if(existing){existing.remove();return}
+  const inp=document.createElement('input');
+  inp.type='time';inp.className='custom-inp';
+  inp.style.cssText='font-family:Patrick Hand,cursive;font-size:12px;color:var(--ink);background:rgba(0,0,0,.02);border:1.5px solid var(--acc);border-radius:8px;padding:3px 6px;width:84px;outline:0;margin-left:4px;-webkit-appearance:none';
+  inp.addEventListener('change',()=>{
+    if(inp.value){if(!PT[id])PT[id]={};const[h,m]=inp.value.split(':');const hr=+h;const ap=hr>=12?'PM':'AM';const h12=hr%12||12;PT[id].go=m==='00'?h12+' '+ap:h12+':'+m+' '+ap;render()}
+  });
+  btn.parentElement.appendChild(inp);
+  inp.focus();
+}
+function fmtPlan(pt){if(!pt||!pt.go)return'';let s=pt.go;if(pt.dur&&pt.dur!=='idk')s+=' ('+pt.dur+')';return s}
+function mv(i,d){const j=i+d;if(j<0||j>=A.length)return;[A[i],A[j]]=[A[j],A[i]];render();toast('moved')}
+function rm(i){const c=document.querySelectorAll('.s');c[i].classList.add('rm');setTimeout(()=>{A.splice(i,1);render();toast('removed')},200)}
+
+function rTabs(){document.getElementById('tabs').innerHTML=TAGS.map(t=>`<button class="tab${curTab===t.k?' on':''}" onclick="sTab('${t.k}')">${t.l}</button>`).join('')}
+function sTab(t){curTab=t;rTabs();fOpts();save()}
+function rOpts(){rTabs();const el=document.getElementById('opts'),ids=A.map(s=>s.id),av=E.filter(s=>!ids.includes(s.id));
+  el.innerHTML=!av.length?'<div style="text-align:center;padding:8px;color:var(--mute);font-style:italic;font-family:Crimson Pro,serif;font-size:11px">all added</div>'
+  :av.map(s=>{const d=dm(s.id);return`<div class="opt${curTab!=='all'&&s.tag!==curTab?' hid':''}" data-tag="${s.tag}" onclick="addS('${s.id}')"><span class="o-e">${s.e}</span><div class="o-body"><div class="o-n">${s.n}</div><div class="o-t">${s.t}</div><div class="o-d">${s.d}</div></div><div class="o-right">${d?`<span class="o-dist">${d}</span>`:''}<span class="o-hrs">${s.time}</span><a class="o-lnk" href="${s.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a></div></div>`}).join('')}
+function fOpts(){document.querySelectorAll('.opt').forEach(o=>o.classList.toggle('hid',curTab!=='all'&&o.dataset.tag!==curTab))}
+function addS(id){const s=E.find(x=>x.id===id);if(s){A.push(s);render();toast('added');document.getElementById('dw').classList.remove('open')}}
+document.getElementById('ab').onclick=()=>{const dw=document.getElementById('dw');dw.classList.toggle('open');if(dw.classList.contains('open')){curTab='all';rOpts()}};
+
+document.getElementById('gb').onclick=()=>{
+  if(!A.length){toast('add something first');return}
+  const dn=day==='sat'?'Saturday, April 11':'Sunday, April 12';
+  document.getElementById('pv').innerHTML=`
+    <h2>🗺️ the plan</h2><div class="pv-d">${dn}</div>
+    <div class="pv-l">${A.map((s,i)=>{const d=dm(s.id);const pt=PT[s.id]||{};const ts=fmtPlan(pt);
+      return`<div class="pvr"><span class="pn">${i+1}</span><div style="flex:1"><div class="pr-n">${s.e} ${s.n}</div><div class="pr-sub">${s.t}${d?' · '+d:''}</div>${ts?`<div class="pr-time">${ts}</div>`:''}</div><a class="o-lnk" href="${s.url}" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗</a></div>`}).join('')}</div>
+    <div class="pv-acts"><button class="pa pa-c" onclick="cpPlan()">📋 copy</button><button class="pa pa-s" onclick="shPlan()">📤 share</button><button class="pa pa-cal" onclick="addToCal()">📅 calendar</button></div>
+    <button class="pb-e" onclick="document.getElementById('ov').classList.remove('show')">back to edit</button>`;
+  document.getElementById('ov').classList.add('show')};
+document.getElementById('ov').onclick=e=>{if(e.target.id==='ov')document.getElementById('ov').classList.remove('show')};
+
+function parseGoTime(goStr){
+  if(!goStr)return null;
+  const m=goStr.match(/^(\d{1,2})(?::(\d{2}))?\s*(AM|PM)$/i);
+  if(!m)return null;
+  let h=+m[1];const min=m[2]?+m[2]:0;const pm=m[3].toUpperCase()==='PM';
+  if(pm&&h!==12)h+=12;if(!pm&&h===12)h=0;
+  return{h,min};
+}
+
+function durToMin(dur){
+  if(!dur||dur==='idk')return 60;
+  const m=dur.match(/^(\d+)\s*hr$/);return m?+m[1]*60:60;
+}
+
+function addToCal(){
+  const dateStr=day==='sat'?'2026-04-11':'2026-04-12';
+  // build description with all stops
+  const desc=A.map((s,i)=>{const pt=PT[s.id]||{};const ts=fmtPlan(pt);
+    return`${i+1}. ${s.e} ${s.n} — ${s.t}${ts?' @ '+ts:''}\\n   ${s.url}`}).join('\\n\\n');
+
+  // find earliest go time for event start, or default 10am
+  let startH=10,startM=0,endH=18,endM=0;
+  const times=A.map(s=>{const pt=PT[s.id]||{};return parseGoTime(pt.go)}).filter(Boolean);
+  if(times.length){
+    times.sort((a,b)=>a.h*60+a.min-(b.h*60+b.min));
+    startH=times[0].h;startM=times[0].min;
+    // find latest stop end
+    const last=A.reduce((latest,s)=>{
+      const pt=PT[s.id]||{};const t=parseGoTime(pt.go);
+      if(!t)return latest;
+      const mins=t.h*60+t.min+durToMin(pt.dur);
+      return mins>latest?mins:latest;
+    },startH*60+startM+120);
+    endH=Math.floor(last/60);endM=last%60;
+  }
+
+  const pad=n=>String(n).padStart(2,'0');
+  const start=`${dateStr}T${pad(startH)}${pad(startM)}00`;
+  const end=`${dateStr}T${pad(endH)}${pad(endM)}00`;
+  const title=encodeURIComponent('the plan 🎒');
+  const details=encodeURIComponent(bTxt());
+  const loc=encodeURIComponent(A[0]?A[0].t:'');
+
+  const url=`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${start}/${end}&details=${details}&location=${loc}&ctz=America/Los_Angeles`;
+  window.open(url,'_blank');
+}
+
+function bTxt(){
+  const dn=day==='sat'?'Saturday, April 11':'Sunday, April 12';
+  let t=`🗺️ the plan — ${dn}\n\n`;
+  A.forEach((s,i)=>{const d=dm(s.id);const pt=PT[s.id]||{};const ts=fmtPlan(pt);
+    t+=`${i+1}. ${s.e} ${s.n}\n   ${s.t}${d?' · '+d:''}\n`;if(ts)t+=`   ${ts}\n`;t+=`   ${s.url}\n\n`});return t.trim()}
+
+function cpPlan(){const t=bTxt();navigator.clipboard.writeText(t).then(()=>toast('copied!')).catch(()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();document.execCommand('copy');document.body.removeChild(a);toast('copied!')})}
+function shPlan(){const t=bTxt();if(navigator.share)navigator.share({title:'the plan',text:t}).catch(()=>{});else cpPlan()}
+
+function resetAll(){localStorage.removeItem(LS);location.reload()}
+function toast(m){const t=document.getElementById('tt');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1600)}
+
+initChat();load();
+</script>
+
+</body>
+</html>
